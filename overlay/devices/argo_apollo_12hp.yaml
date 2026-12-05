@@ -1,0 +1,226 @@
+
+# Argo Apollo 12HP – wall-mounted monoblock heat pump
+name: Air conditioner
+
+products:
+  - id: do78tmce5zjjn70c
+    manufacturer: Argo
+    model: Apollo 12HP
+
+entities:
+  # Main climate entity
+  - entity: climate
+    dps:
+      # Power and HVAC mode
+      - id: 1
+        type: boolean
+        name: hvac_mode
+        mapping:
+          - dps_val: false
+            value: "off"
+          - dps_val: true
+            constraint: mode
+            conditions:
+              - dps_val: auto
+                value: heat_cool
+              - dps_val: cold
+                value: cool
+              - dps_val: hot
+                value: heat
+              - dps_val: wet
+                value: dry
+              - dps_val: wind
+                value: fan_only
+
+      - id: 4
+        type: string
+        name: mode
+        hidden: true
+
+      # Target temperature
+      - id: 2
+        type: integer
+        name: temperature
+        range:
+          min: 16
+          max: 30
+        unit: C
+
+      # Current temperature
+      - id: 3
+        type: integer
+        name: current_temperature
+        readonly: true
+        unit: C
+
+      # Fan speed: all four speeds
+      - id: 5
+        type: string
+        name: fan_mode
+        mapping:
+          - dps_val: auto
+            value: auto
+          - dps_val: low
+            value: low
+          - dps_val: mid
+            value: medium
+          - dps_val: high
+            value: high
+
+      # Cooling/drying state used for hvac_action
+      - id: 9
+        type: boolean
+        name: cooling_state
+        readonly: true
+        hidden: true
+
+      # Heating/cooling/idle state
+      - id: 12
+        type: boolean
+        name: hvac_action
+        readonly: true
+        mapping:
+          - dps_val: true
+            value: heating
+          - dps_val: false
+            constraint: cooling_state
+            conditions:
+              - dps_val: true
+                value: cooling
+              - dps_val: false
+                value: idle
+
+      # Humidity target and measurement
+      - id: 17
+        type: integer
+        name: humidity
+        range:
+          min: 40
+          max: 80
+        unit: "%"
+
+      - id: 18
+        type: integer
+        name: current_humidity
+        readonly: true
+        unit: "%"
+
+      # Horizontal louvre swing
+      - id: 106
+        type: boolean
+        name: swing_horizontal_mode
+        mapping:
+          - dps_val: true
+            value: "on"
+          - dps_val: false
+            value: "off"
+
+      # Vertical louvre swing
+      - id: 107
+        type: boolean
+        name: swing_mode
+        mapping:
+          - dps_val: true
+            value: "on"
+          - dps_val: false
+            value: "off"
+
+  # Eco mode
+  - entity: switch
+    name: Eco mode
+    category: config
+    dps:
+      - id: 8
+        type: boolean
+        name: switch
+
+  # Drying status/function
+  - entity: switch
+    name: Drying
+    category: config
+    dps:
+      - id: 9
+        type: boolean
+        name: switch
+
+  # Fresh-air ventilation
+  - entity: switch
+    name: Ventilation
+    category: config
+    dps:
+      - id: 10
+        type: boolean
+        name: switch
+
+  # Ionizer
+  - entity: switch
+    name: Ionizer
+    category: config
+    dps:
+      - id: 11
+        type: boolean
+        name: switch
+
+  # Supplementary heating status/function
+  - entity: switch
+    name: Supplementary heat
+    category: config
+    dps:
+      - id: 12
+        type: boolean
+        name: switch
+
+  # Display backlight
+  - entity: light
+    name: Display light
+    category: config
+    dps:
+      - id: 13
+        type: boolean
+        name: switch
+
+  # Sleep mode
+  - entity: switch
+    name: Sleep mode
+    category: config
+    dps:
+      - id: 101
+        type: boolean
+        name: switch
+
+  # Continuous operation
+  - entity: switch
+    name: Continuous mode
+    category: config
+    dps:
+      - id: 102
+        type: boolean
+        name: switch
+
+  # Silent mode
+  - entity: switch
+    name: Silent mode
+    category: config
+    dps:
+      - id: 105
+        type: boolean
+        name: switch
+
+  # Diagnostic model type (observed value: 13)
+  - entity: sensor
+    name: Model type
+    category: diagnostic
+    dps:
+      - id: 104
+        type: bitfield
+        name: sensor
+
+  # Raw diagnostic/status string
+  - entity: sensor
+    name: Raw status
+    category: diagnostic
+    dps:
+      - id: 108
+        type: string
+        name: sensor
+        optional: true
